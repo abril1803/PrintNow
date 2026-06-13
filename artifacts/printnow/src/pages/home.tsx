@@ -15,7 +15,7 @@ export default function Home() {
               <span className="text-primary">Skip the queue.</span>
             </h1>
             <p className="mx-auto max-w-2xl text-lg text-muted-foreground sm:text-xl">
-              Upload your documents, pay with QRIS, and print instantly at any PrintNow kiosk across the FEB Unpad campus.
+              Upload your files, pay with QRIS, and print instantly from any PrintNow machine on campus.
             </p>
           </div>
           
