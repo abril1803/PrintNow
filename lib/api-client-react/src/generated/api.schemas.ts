@@ -175,6 +175,9 @@ export interface PrintJob {
   totalPrice: number;
   status: PrintJobStatus;
   /** @nullable */
+  referralCode?: string | null;
+  discountPercent?: number;
+  /** @nullable */
   paidAt?: string | null;
   /** @nullable */
   completedAt?: string | null;
@@ -211,6 +214,7 @@ export interface PrintJobInput {
   colorMode: PrintJobInputColorMode;
   /** @minimum 1 */
   copies: number;
+  referralCode?: string;
 }
 
 export type PrintJobUpdateStatus = typeof PrintJobUpdateStatus[keyof typeof PrintJobUpdateStatus];
@@ -283,5 +287,44 @@ export interface MachineStatusSummary {
   location: string;
   status: MachineStatusSummaryStatus;
   jobsToday: number;
+}
+
+export interface ReferralCode {
+  id: number;
+  code: string;
+  /** Discount percentage (e.g. 10 = 10% off) */
+  discountPercent: number;
+  /** @nullable */
+  maxUses?: number | null;
+  currentUses: number;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface ReferralCodeInput {
+  /**
+     * @minLength 3
+     * @maxLength 20
+     */
+  code: string;
+  /**
+     * @minimum 1
+     * @maximum 100
+     */
+  discountPercent: number;
+  /** @minimum 1 */
+  maxUses?: number;
+  isActive?: boolean;
+}
+
+export interface ValidateReferralCodeInput {
+  code: string;
+}
+
+export interface ReferralValidationResult {
+  valid: boolean;
+  discountPercent?: number;
+  code?: string;
+  error?: string;
 }
 

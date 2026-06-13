@@ -32,11 +32,15 @@ import type {
   PrintJob,
   PrintJobInput,
   PrintJobUpdate,
+  ReferralCode,
+  ReferralCodeInput,
+  ReferralValidationResult,
   Transaction,
   User,
   UserLoginInput,
   UserRegisterInput,
-  UserUpdate
+  UserUpdate,
+  ValidateReferralCodeInput
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -1979,4 +1983,363 @@ export function useGetMachineStatus<TData = Awaited<ReturnType<typeof getMachine
 
 
 
+
+export const getListReferralCodesUrl = () => {
+
+
+
+
+  return `/api/referral-codes`
+}
+
+/**
+ * @summary List all referral codes (admin)
+ */
+export const listReferralCodes = async ( options?: RequestInit): Promise<ReferralCode[]> => {
+
+  return customFetch<ReferralCode[]>(getListReferralCodesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListReferralCodesQueryKey = () => {
+    return [
+    `/api/referral-codes`
+    ] as const;
+    }
+
+
+export const getListReferralCodesQueryOptions = <TData = Awaited<ReturnType<typeof listReferralCodes>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listReferralCodes>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListReferralCodesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listReferralCodes>>> = ({ signal }) => listReferralCodes({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listReferralCodes>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListReferralCodesQueryResult = NonNullable<Awaited<ReturnType<typeof listReferralCodes>>>
+export type ListReferralCodesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List all referral codes (admin)
+ */
+
+export function useListReferralCodes<TData = Awaited<ReturnType<typeof listReferralCodes>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listReferralCodes>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListReferralCodesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCreateReferralCodeUrl = () => {
+
+
+
+
+  return `/api/referral-codes`
+}
+
+/**
+ * @summary Create a referral code (admin)
+ */
+export const createReferralCode = async (referralCodeInput: ReferralCodeInput, options?: RequestInit): Promise<ReferralCode> => {
+
+  return customFetch<ReferralCode>(getCreateReferralCodeUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      referralCodeInput,)
+  }
+);}
+
+
+
+
+export const getCreateReferralCodeMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createReferralCode>>, TError,{data: BodyType<ReferralCodeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createReferralCode>>, TError,{data: BodyType<ReferralCodeInput>}, TContext> => {
+
+const mutationKey = ['createReferralCode'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createReferralCode>>, {data: BodyType<ReferralCodeInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createReferralCode(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateReferralCodeMutationResult = NonNullable<Awaited<ReturnType<typeof createReferralCode>>>
+    export type CreateReferralCodeMutationBody = BodyType<ReferralCodeInput>
+    export type CreateReferralCodeMutationError = ErrorType<void>
+
+    /**
+ * @summary Create a referral code (admin)
+ */
+export const useCreateReferralCode = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createReferralCode>>, TError,{data: BodyType<ReferralCodeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createReferralCode>>,
+        TError,
+        {data: BodyType<ReferralCodeInput>},
+        TContext
+      > => {
+      return useMutation(getCreateReferralCodeMutationOptions(options));
+    }
+
+export const getValidateReferralCodeUrl = () => {
+
+
+
+
+  return `/api/referral-codes/validate`
+}
+
+/**
+ * @summary Validate a referral code and get discount
+ */
+export const validateReferralCode = async (validateReferralCodeInput: ValidateReferralCodeInput, options?: RequestInit): Promise<ReferralValidationResult> => {
+
+  return customFetch<ReferralValidationResult>(getValidateReferralCodeUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      validateReferralCodeInput,)
+  }
+);}
+
+
+
+
+export const getValidateReferralCodeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof validateReferralCode>>, TError,{data: BodyType<ValidateReferralCodeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof validateReferralCode>>, TError,{data: BodyType<ValidateReferralCodeInput>}, TContext> => {
+
+const mutationKey = ['validateReferralCode'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof validateReferralCode>>, {data: BodyType<ValidateReferralCodeInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  validateReferralCode(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ValidateReferralCodeMutationResult = NonNullable<Awaited<ReturnType<typeof validateReferralCode>>>
+    export type ValidateReferralCodeMutationBody = BodyType<ValidateReferralCodeInput>
+    export type ValidateReferralCodeMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Validate a referral code and get discount
+ */
+export const useValidateReferralCode = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof validateReferralCode>>, TError,{data: BodyType<ValidateReferralCodeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof validateReferralCode>>,
+        TError,
+        {data: BodyType<ValidateReferralCodeInput>},
+        TContext
+      > => {
+      return useMutation(getValidateReferralCodeMutationOptions(options));
+    }
+
+export const getDeleteReferralCodeUrl = (code: string,) => {
+
+
+
+
+  return `/api/referral-codes/${code}`
+}
+
+/**
+ * @summary Delete a referral code (admin)
+ */
+export const deleteReferralCode = async (code: string, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteReferralCodeUrl(code),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteReferralCodeMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteReferralCode>>, TError,{code: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteReferralCode>>, TError,{code: string}, TContext> => {
+
+const mutationKey = ['deleteReferralCode'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteReferralCode>>, {code: string}> = (props) => {
+          const {code} = props ?? {};
+
+          return  deleteReferralCode(code,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteReferralCodeMutationResult = NonNullable<Awaited<ReturnType<typeof deleteReferralCode>>>
+
+    export type DeleteReferralCodeMutationError = ErrorType<void>
+
+    /**
+ * @summary Delete a referral code (admin)
+ */
+export const useDeleteReferralCode = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteReferralCode>>, TError,{code: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteReferralCode>>,
+        TError,
+        {code: string},
+        TContext
+      > => {
+      return useMutation(getDeleteReferralCodeMutationOptions(options));
+    }
+
+export const getToggleReferralCodeUrl = (code: string,) => {
+
+
+
+
+  return `/api/referral-codes/${code}/toggle`
+}
+
+/**
+ * @summary Toggle active status of a referral code (admin)
+ */
+export const toggleReferralCode = async (code: string, options?: RequestInit): Promise<ReferralCode> => {
+
+  return customFetch<ReferralCode>(getToggleReferralCodeUrl(code),
+  {
+    ...options,
+    method: 'PATCH'
+
+
+  }
+);}
+
+
+
+
+export const getToggleReferralCodeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof toggleReferralCode>>, TError,{code: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof toggleReferralCode>>, TError,{code: string}, TContext> => {
+
+const mutationKey = ['toggleReferralCode'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof toggleReferralCode>>, {code: string}> = (props) => {
+          const {code} = props ?? {};
+
+          return  toggleReferralCode(code,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ToggleReferralCodeMutationResult = NonNullable<Awaited<ReturnType<typeof toggleReferralCode>>>
+
+    export type ToggleReferralCodeMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Toggle active status of a referral code (admin)
+ */
+export const useToggleReferralCode = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof toggleReferralCode>>, TError,{code: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof toggleReferralCode>>,
+        TError,
+        {code: string},
+        TContext
+      > => {
+      return useMutation(getToggleReferralCodeMutationOptions(options));
+    }
 

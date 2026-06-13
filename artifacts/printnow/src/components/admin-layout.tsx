@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, Users, Printer, DollarSign, Receipt, LogOut } from "lucide-react";
+import { LayoutDashboard, Users, Printer, DollarSign, Receipt, LogOut, Tag } from "lucide-react";
 
 export function AdminLayout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
@@ -13,6 +13,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
     { href: "/admin/machines", label: "Machines", icon: Printer },
     { href: "/admin/pricing", label: "Pricing", icon: DollarSign },
     { href: "/admin/transactions", label: "Transactions", icon: Receipt },
+    { href: "/admin/referral-codes", label: "Referral Codes", icon: Tag },
   ];
 
   return (

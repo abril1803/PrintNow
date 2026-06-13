@@ -21,6 +21,9 @@ export interface PrintJob {
   totalPrice: number;
   status: PrintJobStatus;
   /** @nullable */
+  referralCode?: string | null;
+  discountPercent?: number;
+  /** @nullable */
   paidAt?: string | null;
   /** @nullable */
   completedAt?: string | null;

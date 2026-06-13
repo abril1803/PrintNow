@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { eq, desc } from "drizzle-orm";
-import { db, printJobsTable, usersTable, machinesTable, transactionsTable, pricingTable } from "@workspace/db";
+import { db, printJobsTable, usersTable, machinesTable, transactionsTable, pricingTable, referralCodesTable } from "@workspace/db";
 import {
   CreatePrintJobBody,
   GetPrintJobParams,
@@ -66,9 +66,30 @@ router.post("/print-jobs", async (req, res): Promise<void> => {
     return;
   }
 
-  const { machineId, fileName, pageCount, paperSize, colorMode, copies } = parsed.data;
+  const { machineId, fileName, pageCount, paperSize, colorMode, copies, referralCode } = parsed.data;
   const pricePerPage = await getPricePerPage(paperSize, colorMode);
-  const totalPrice = pricePerPage * pageCount * copies;
+  const basePrice = pricePerPage * pageCount * copies;
+
+  let discountPercent = 0;
+  let appliedCode: string | null = null;
+
+  if (referralCode) {
+    const [code] = await db
+      .select()
+      .from(referralCodesTable)
+      .where(eq(referralCodesTable.code, referralCode.toUpperCase()));
+
+    if (code && code.isActive && (code.maxUses === null || code.currentUses < code.maxUses)) {
+      discountPercent = code.discountPercent;
+      appliedCode = code.code;
+      await db
+        .update(referralCodesTable)
+        .set({ currentUses: code.currentUses + 1 })
+        .where(eq(referralCodesTable.code, code.code));
+    }
+  }
+
+  const totalPrice = basePrice * (1 - discountPercent / 100);
 
   const [job] = await db.insert(printJobsTable).values({
     userId,
@@ -78,6 +99,8 @@ router.post("/print-jobs", async (req, res): Promise<void> => {
     paperSize,
     colorMode,
     copies,
+    referralCode: appliedCode,
+    discountPercent,
     totalPrice: String(totalPrice),
     status: "pending",
   }).returning();

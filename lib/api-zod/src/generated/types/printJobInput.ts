@@ -18,4 +18,5 @@ export interface PrintJobInput {
   colorMode: PrintJobInputColorMode;
   /** @minimum 1 */
   copies: number;
+  referralCode?: string;
 }

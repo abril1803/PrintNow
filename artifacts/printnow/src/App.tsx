@@ -18,6 +18,7 @@ import AdminUsers from "@/pages/admin/users";
 import AdminMachines from "@/pages/admin/machines";
 import AdminPricing from "@/pages/admin/pricing";
 import AdminTransactions from "@/pages/admin/transactions";
+import AdminReferralCodes from "@/pages/admin/referral-codes";
 
 const queryClient = new QueryClient();
 
@@ -37,6 +38,7 @@ function Router() {
       <Route path="/admin/machines" component={AdminMachines} />
       <Route path="/admin/pricing" component={AdminPricing} />
       <Route path="/admin/transactions" component={AdminTransactions} />
+      <Route path="/admin/referral-codes" component={AdminReferralCodes} />
 
       <Route component={NotFound} />
     </Switch>

@@ -7,6 +7,7 @@ import pricingRouter from "./pricing";
 import printJobsRouter from "./printJobs";
 import transactionsRouter from "./transactions";
 import dashboardRouter from "./dashboard";
+import referralCodesRouter from "./referralCodes";
 
 const router: IRouter = Router();
 
@@ -18,5 +19,6 @@ router.use(pricingRouter);
 router.use(printJobsRouter);
 router.use(transactionsRouter);
 router.use(dashboardRouter);
+router.use(referralCodesRouter);
 
 export default router;

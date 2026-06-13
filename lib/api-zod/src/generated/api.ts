@@ -253,6 +253,8 @@ export const ListPrintJobsResponseItem = zod.object({
   "copies": zod.number(),
   "totalPrice": zod.number(),
   "status": zod.enum(['pending', 'paid', 'printing', 'completed', 'cancelled']),
+  "referralCode": zod.string().nullish(),
+  "discountPercent": zod.number().optional(),
   "paidAt": zod.string().nullish(),
   "completedAt": zod.string().nullish(),
   "createdAt": zod.string(),
@@ -276,7 +278,8 @@ export const CreatePrintJobBody = zod.object({
   "pageCount": zod.number().min(1),
   "paperSize": zod.enum(['A4', 'F4']),
   "colorMode": zod.enum(['bw', 'color']),
-  "copies": zod.number().min(1)
+  "copies": zod.number().min(1),
+  "referralCode": zod.string().optional()
 })
 
 
@@ -298,6 +301,8 @@ export const GetPrintJobResponse = zod.object({
   "copies": zod.number(),
   "totalPrice": zod.number(),
   "status": zod.enum(['pending', 'paid', 'printing', 'completed', 'cancelled']),
+  "referralCode": zod.string().nullish(),
+  "discountPercent": zod.number().optional(),
   "paidAt": zod.string().nullish(),
   "completedAt": zod.string().nullish(),
   "createdAt": zod.string(),
@@ -328,6 +333,8 @@ export const UpdatePrintJobResponse = zod.object({
   "copies": zod.number(),
   "totalPrice": zod.number(),
   "status": zod.enum(['pending', 'paid', 'printing', 'completed', 'cancelled']),
+  "referralCode": zod.string().nullish(),
+  "discountPercent": zod.number().optional(),
   "paidAt": zod.string().nullish(),
   "completedAt": zod.string().nullish(),
   "createdAt": zod.string(),
@@ -354,6 +361,8 @@ export const PayPrintJobResponse = zod.object({
   "copies": zod.number(),
   "totalPrice": zod.number(),
   "status": zod.enum(['pending', 'paid', 'printing', 'completed', 'cancelled']),
+  "referralCode": zod.string().nullish(),
+  "discountPercent": zod.number().optional(),
   "paidAt": zod.string().nullish(),
   "completedAt": zod.string().nullish(),
   "createdAt": zod.string(),
@@ -426,6 +435,8 @@ export const GetRecentJobsResponseItem = zod.object({
   "copies": zod.number(),
   "totalPrice": zod.number(),
   "status": zod.enum(['pending', 'paid', 'printing', 'completed', 'cancelled']),
+  "referralCode": zod.string().nullish(),
+  "discountPercent": zod.number().optional(),
   "paidAt": zod.string().nullish(),
   "completedAt": zod.string().nullish(),
   "createdAt": zod.string(),
@@ -446,5 +457,80 @@ export const GetMachineStatusResponseItem = zod.object({
   "jobsToday": zod.number()
 })
 export const GetMachineStatusResponse = zod.array(GetMachineStatusResponseItem)
+
+
+/**
+ * @summary List all referral codes (admin)
+ */
+export const ListReferralCodesResponseItem = zod.object({
+  "id": zod.number(),
+  "code": zod.string(),
+  "discountPercent": zod.number().describe('Discount percentage (e.g. 10 = 10% off)'),
+  "maxUses": zod.number().nullish(),
+  "currentUses": zod.number(),
+  "isActive": zod.boolean(),
+  "createdAt": zod.string()
+})
+export const ListReferralCodesResponse = zod.array(ListReferralCodesResponseItem)
+
+
+/**
+ * @summary Create a referral code (admin)
+ */
+export const createReferralCodeBodyCodeMin = 3;
+export const createReferralCodeBodyCodeMax = 20;
+
+export const createReferralCodeBodyDiscountPercentMax = 100;
+
+
+
+
+export const CreateReferralCodeBody = zod.object({
+  "code": zod.string().min(createReferralCodeBodyCodeMin).max(createReferralCodeBodyCodeMax),
+  "discountPercent": zod.number().min(1).max(createReferralCodeBodyDiscountPercentMax),
+  "maxUses": zod.number().min(1).optional(),
+  "isActive": zod.boolean().optional()
+})
+
+
+/**
+ * @summary Validate a referral code and get discount
+ */
+export const ValidateReferralCodeBody = zod.object({
+  "code": zod.string()
+})
+
+export const ValidateReferralCodeResponse = zod.object({
+  "valid": zod.boolean(),
+  "discountPercent": zod.number().optional(),
+  "code": zod.string().optional(),
+  "error": zod.string().optional()
+})
+
+
+/**
+ * @summary Delete a referral code (admin)
+ */
+export const DeleteReferralCodeParams = zod.object({
+  "code": zod.coerce.string()
+})
+
+
+/**
+ * @summary Toggle active status of a referral code (admin)
+ */
+export const ToggleReferralCodeParams = zod.object({
+  "code": zod.coerce.string()
+})
+
+export const ToggleReferralCodeResponse = zod.object({
+  "id": zod.number(),
+  "code": zod.string(),
+  "discountPercent": zod.number().describe('Discount percentage (e.g. 10 = 10% off)'),
+  "maxUses": zod.number().nullish(),
+  "currentUses": zod.number(),
+  "isActive": zod.boolean(),
+  "createdAt": zod.string()
+})
 
 

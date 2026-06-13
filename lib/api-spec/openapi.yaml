@@ -23,6 +23,8 @@ tags:
     description: Transaction operations
   - name: dashboard
     description: Dashboard summaries
+  - name: referral-codes
+    description: Referral code management
 
 paths:
   /healthz:
@@ -467,6 +469,95 @@ paths:
                 items:
                   $ref: "#/components/schemas/MachineStatusSummary"
 
+  /referral-codes:
+    get:
+      operationId: listReferralCodes
+      tags: [referral-codes]
+      summary: List all referral codes (admin)
+      responses:
+        "200":
+          description: List of referral codes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReferralCode"
+    post:
+      operationId: createReferralCode
+      tags: [referral-codes]
+      summary: Create a referral code (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReferralCodeInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReferralCode"
+        "409":
+          description: Code already exists
+
+  /referral-codes/validate:
+    post:
+      operationId: validateReferralCode
+      tags: [referral-codes]
+      summary: Validate a referral code and get discount
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ValidateReferralCodeInput"
+      responses:
+        "200":
+          description: Validation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReferralValidationResult"
+
+  /referral-codes/{code}:
+    delete:
+      operationId: deleteReferralCode
+      tags: [referral-codes]
+      summary: Delete a referral code (admin)
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  /referral-codes/{code}/toggle:
+    patch:
+      operationId: toggleReferralCode
+      tags: [referral-codes]
+      summary: Toggle active status of a referral code (admin)
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReferralCode"
+
 components:
   schemas:
     HealthStatus:
@@ -643,6 +734,10 @@ components:
         status:
           type: string
           enum: [pending, paid, printing, completed, cancelled]
+        referralCode:
+          type: ["string", "null"]
+        discountPercent:
+          type: integer
         paidAt:
           type: ["string", "null"]
         completedAt:
@@ -675,6 +770,8 @@ components:
         copies:
           type: integer
           minimum: 1
+        referralCode:
+          type: string
 
     PrintJobUpdate:
       type: object
@@ -740,3 +837,61 @@ components:
           enum: [online, offline, busy, maintenance]
         jobsToday:
           type: integer
+
+    ReferralCode:
+      type: object
+      required: [id, code, discountPercent, currentUses, isActive, createdAt]
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        discountPercent:
+          type: integer
+          description: Discount percentage (e.g. 10 = 10% off)
+        maxUses:
+          type: ["integer", "null"]
+        currentUses:
+          type: integer
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+
+    ReferralCodeInput:
+      type: object
+      required: [code, discountPercent]
+      properties:
+        code:
+          type: string
+          minLength: 3
+          maxLength: 20
+        discountPercent:
+          type: integer
+          minimum: 1
+          maximum: 100
+        maxUses:
+          type: integer
+          minimum: 1
+        isActive:
+          type: boolean
+
+    ValidateReferralCodeInput:
+      type: object
+      required: [code]
+      properties:
+        code:
+          type: string
+
+    ReferralValidationResult:
+      type: object
+      required: [valid]
+      properties:
+        valid:
+          type: boolean
+        discountPercent:
+          type: integer
+        code:
+          type: string
+        error:
+          type: string
