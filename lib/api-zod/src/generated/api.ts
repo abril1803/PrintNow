@@ -48,7 +48,8 @@ export const LoginUserResponse = zod.object({
   "role": zod.enum(['user', 'admin', 'operator']),
   "isActive": zod.boolean().optional(),
   "createdAt": zod.string()
-})
+}),
+  "token": zod.string()
 })
 
 

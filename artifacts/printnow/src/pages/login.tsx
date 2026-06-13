@@ -32,6 +32,7 @@ export default function Login() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
       const response = await login.mutateAsync({ data: values });
+      localStorage.setItem("auth_token", response.token);
       queryClient.setQueryData(getGetCurrentUserQueryKey(), response.user);
       if (response.user.role === "admin") {
         setLocation("/admin");

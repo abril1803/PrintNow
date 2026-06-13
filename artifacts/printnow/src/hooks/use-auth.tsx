@@ -22,9 +22,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = async () => {
     try {
       await logoutMutation.mutateAsync();
+      localStorage.removeItem("auth_token");
       window.location.href = "/";
     } catch (e) {
-      console.error(e);
+      localStorage.removeItem("auth_token");
+      window.location.href = "/";
     }
   };
 

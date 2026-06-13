@@ -57,6 +57,7 @@ export interface UserUpdate {
 
 export interface AuthResponse {
   user: User;
+  token: string;
 }
 
 export type MachineStatus = typeof MachineStatus[keyof typeof MachineStatus];

@@ -2,6 +2,7 @@ import { Router, type IRouter } from "express";
 import { eq, desc } from "drizzle-orm";
 import { db, transactionsTable, usersTable, printJobsTable } from "@workspace/db";
 import { GetTransactionParams } from "@workspace/api-zod";
+import { getUserId } from "../lib/get-user-id";
 
 const router: IRouter = Router();
 
@@ -17,7 +18,7 @@ async function formatTransaction(tx: typeof transactionsTable.$inferSelect) {
 }
 
 router.get("/transactions", async (req, res): Promise<void> => {
-  const userId = req.session.userId as number | undefined;
+  const userId = getUserId(req);
 
   let txs;
   if (userId) {

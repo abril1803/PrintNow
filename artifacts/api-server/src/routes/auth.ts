@@ -5,6 +5,7 @@ import {
   RegisterUserBody,
   LoginUserBody,
 } from "@workspace/api-zod";
+import { createToken, getUserIdFromToken, deleteToken, extractBearerToken } from "../lib/token-store";
 
 const router: IRouter = Router();
 
@@ -43,9 +44,10 @@ router.post("/auth/register", async (req, res): Promise<void> => {
   }).returning();
 
   req.session.userId = user.id;
+  const token = createToken(user.id);
 
   const { password: _pw, ...safeUser } = user;
-  res.status(201).json({ user: safeUser });
+  res.status(201).json({ user: safeUser, token });
 });
 
 router.post("/auth/login", async (req, res): Promise<void> => {
@@ -70,19 +72,32 @@ router.post("/auth/login", async (req, res): Promise<void> => {
   }
 
   req.session.userId = user.id;
+  const token = createToken(user.id);
 
   const { password: _pw, ...safeUser } = user;
-  res.json({ user: safeUser });
+  res.json({ user: safeUser, token });
 });
 
 router.post("/auth/logout", async (req, res): Promise<void> => {
+  const bearerToken = extractBearerToken(req.headers.authorization);
+  if (bearerToken) deleteToken(bearerToken);
+
   req.session.destroy(() => {
     res.json({ ok: true });
   });
 });
 
 router.get("/auth/me", async (req, res): Promise<void> => {
-  const userId = req.session.userId as number | undefined;
+  let userId = req.session.userId;
+
+  if (!userId) {
+    const bearerToken = extractBearerToken(req.headers.authorization);
+    if (bearerToken) {
+      const tokenUserId = getUserIdFromToken(bearerToken);
+      if (tokenUserId) userId = tokenUserId;
+    }
+  }
+
   if (!userId) {
     res.status(401).json({ error: "Not authenticated" });
     return;

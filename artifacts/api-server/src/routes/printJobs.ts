@@ -8,6 +8,7 @@ import {
   UpdatePrintJobBody,
   PayPrintJobParams,
 } from "@workspace/api-zod";
+import { getUserId } from "../lib/get-user-id";
 
 const router: IRouter = Router();
 
@@ -34,8 +35,8 @@ async function formatJob(job: typeof printJobsTable.$inferSelect) {
 }
 
 router.get("/print-jobs", async (req, res): Promise<void> => {
-  const userId = req.session.userId as number | undefined;
-  
+  const userId = getUserId(req);
+
   let jobs;
   if (userId) {
     const [user] = await db.select({ role: usersTable.role }).from(usersTable).where(eq(usersTable.id, userId));
@@ -59,7 +60,7 @@ router.post("/print-jobs", async (req, res): Promise<void> => {
     return;
   }
 
-  const userId = req.session.userId as number | undefined;
+  const userId = getUserId(req);
   if (!userId) {
     res.status(401).json({ error: "Not authenticated" });
     return;

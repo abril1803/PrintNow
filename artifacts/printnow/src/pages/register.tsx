@@ -34,6 +34,7 @@ export default function Register() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
       const response = await register.mutateAsync({ data: values });
+      localStorage.setItem("auth_token", response.token);
       queryClient.setQueryData(getGetCurrentUserQueryKey(), response.user);
       setLocation("/upload");
     } catch (error) {
