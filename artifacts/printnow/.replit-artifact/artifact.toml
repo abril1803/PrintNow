@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "PrintNow"
+version = "1.0.0"
+id = "artifacts/printnow"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24492
+
+[services.development]
+run = "pnpm --filter @workspace/printnow run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/printnow", "run", "build" ]
+publicDir = "artifacts/printnow/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24492"
+BASE_PATH = "/"

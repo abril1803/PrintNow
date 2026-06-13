@@ -1,22 +1,35 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: PrintNow Smart Printing System API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: users
+    description: User management
+  - name: machines
+    description: Printing machine management
+  - name: pricing
+    description: Pricing configuration
+  - name: print-jobs
+    description: Print job operations
+  - name: transactions
+    description: Transaction operations
+  - name: dashboard
+    description: Dashboard summaries
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +37,704 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: registerUser
+      tags: [auth]
+      summary: Register new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserRegisterInput"
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation error
+
+  /auth/login:
+    post:
+      operationId: loginUser
+      tags: [auth]
+      summary: Login user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserLoginInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+
+  /auth/logout:
+    post:
+      operationId: logoutUser
+      tags: [auth]
+      summary: Logout user
+      responses:
+        "200":
+          description: Logged out
+
+  /auth/me:
+    get:
+      operationId: getCurrentUser
+      tags: [auth]
+      summary: Get current logged in user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Not authenticated
+
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List all users (admin)
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+
+  /users/{id}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get user by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateUser
+      tags: [users]
+      summary: Update user (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    delete:
+      operationId: deleteUser
+      tags: [users]
+      summary: Delete user (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /machines:
+    get:
+      operationId: listMachines
+      tags: [machines]
+      summary: List all machines
+      responses:
+        "200":
+          description: List of machines
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Machine"
+    post:
+      operationId: createMachine
+      tags: [machines]
+      summary: Create machine (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MachineInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Machine"
+
+  /machines/{id}:
+    get:
+      operationId: getMachine
+      tags: [machines]
+      summary: Get machine by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Machine
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Machine"
+    patch:
+      operationId: updateMachine
+      tags: [machines]
+      summary: Update machine (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MachineUpdate"
+      responses:
+        "200":
+          description: Updated machine
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Machine"
+    delete:
+      operationId: deleteMachine
+      tags: [machines]
+      summary: Delete machine (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /pricing:
+    get:
+      operationId: getPricing
+      tags: [pricing]
+      summary: Get current pricing configuration
+      responses:
+        "200":
+          description: Pricing config
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Pricing"
+    patch:
+      operationId: updatePricing
+      tags: [pricing]
+      summary: Update pricing (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PricingUpdate"
+      responses:
+        "200":
+          description: Updated pricing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Pricing"
+
+  /print-jobs:
+    get:
+      operationId: listPrintJobs
+      tags: [print-jobs]
+      summary: List print jobs (user sees own, admin sees all)
+      responses:
+        "200":
+          description: List of print jobs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PrintJob"
+    post:
+      operationId: createPrintJob
+      tags: [print-jobs]
+      summary: Create a print job (upload & configure)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PrintJobInput"
+      responses:
+        "201":
+          description: Created print job
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrintJob"
+
+  /print-jobs/{id}:
+    get:
+      operationId: getPrintJob
+      tags: [print-jobs]
+      summary: Get print job detail
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Print job
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrintJob"
+        "404":
+          description: Not found
+    patch:
+      operationId: updatePrintJob
+      tags: [print-jobs]
+      summary: Update print job status (admin/operator)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PrintJobUpdate"
+      responses:
+        "200":
+          description: Updated print job
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrintJob"
+
+  /print-jobs/{id}/pay:
+    post:
+      operationId: payPrintJob
+      tags: [print-jobs]
+      summary: Simulate QRIS payment for print job
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Payment confirmed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrintJob"
+
+  /transactions:
+    get:
+      operationId: listTransactions
+      tags: [transactions]
+      summary: List transactions (user sees own, admin sees all)
+      responses:
+        "200":
+          description: List of transactions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Transaction"
+
+  /transactions/{id}:
+    get:
+      operationId: getTransaction
+      tags: [transactions]
+      summary: Get transaction detail
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Transaction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+        "404":
+          description: Not found
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Admin dashboard summary stats
+      responses:
+        "200":
+          description: Summary stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/recent-jobs:
+    get:
+      operationId: getRecentJobs
+      tags: [dashboard]
+      summary: Recent print jobs for admin dashboard
+      responses:
+        "200":
+          description: Recent print jobs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PrintJob"
+
+  /dashboard/machine-status:
+    get:
+      operationId: getMachineStatus
+      tags: [dashboard]
+      summary: Status overview of all machines
+      responses:
+        "200":
+          description: Machine status list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MachineStatusSummary"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    User:
+      type: object
+      required: [id, name, email, role, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [user, admin, operator]
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+
+    UserRegisterInput:
+      type: object
+      required: [name, email, password]
+      properties:
+        name:
+          type: string
+          minLength: 2
+        email:
+          type: string
+        password:
+          type: string
+          minLength: 6
+
+    UserLoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    UserUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        role:
+          type: string
+          enum: [user, admin, operator]
+        isActive:
+          type: boolean
+
+    AuthResponse:
+      type: object
+      required: [user]
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+
+    Machine:
+      type: object
+      required: [id, name, location, status, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        location:
+          type: string
+        status:
+          type: string
+          enum: [online, offline, busy, maintenance]
+        qrCode:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    MachineInput:
+      type: object
+      required: [name, location]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        location:
+          type: string
+          minLength: 1
+        status:
+          type: string
+          enum: [online, offline, busy, maintenance]
+        qrCode:
+          type: string
+
+    MachineUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        location:
+          type: string
+        status:
+          type: string
+          enum: [online, offline, busy, maintenance]
+        qrCode:
+          type: string
+
+    Pricing:
+      type: object
+      required: [id, bwA4, colorA4, bwF4, colorF4, updatedAt]
+      properties:
+        id:
+          type: integer
+        bwA4:
+          type: number
+          description: Black & white A4 price per page in IDR
+        colorA4:
+          type: number
+          description: Color A4 price per page in IDR
+        bwF4:
+          type: number
+          description: Black & white F4 price per page in IDR
+        colorF4:
+          type: number
+          description: Color F4 price per page in IDR
+        updatedAt:
+          type: string
+
+    PricingUpdate:
+      type: object
+      properties:
+        bwA4:
+          type: number
+        colorA4:
+          type: number
+        bwF4:
+          type: number
+        colorF4:
+          type: number
+
+    PrintJob:
+      type: object
+      required: [id, userId, machineId, fileName, pageCount, paperSize, colorMode, copies, totalPrice, status, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        machineId:
+          type: integer
+        fileName:
+          type: string
+        pageCount:
+          type: integer
+        paperSize:
+          type: string
+          enum: [A4, F4]
+        colorMode:
+          type: string
+          enum: [bw, color]
+        copies:
+          type: integer
+        totalPrice:
+          type: number
+        status:
+          type: string
+          enum: [pending, paid, printing, completed, cancelled]
+        paidAt:
+          type: ["string", "null"]
+        completedAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        userName:
+          type: ["string", "null"]
+        machineName:
+          type: ["string", "null"]
+
+    PrintJobInput:
+      type: object
+      required: [machineId, fileName, pageCount, paperSize, colorMode, copies]
+      properties:
+        machineId:
+          type: integer
+        fileName:
+          type: string
+          minLength: 1
+        pageCount:
+          type: integer
+          minimum: 1
+        paperSize:
+          type: string
+          enum: [A4, F4]
+        colorMode:
+          type: string
+          enum: [bw, color]
+        copies:
+          type: integer
+          minimum: 1
+
+    PrintJobUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [pending, paid, printing, completed, cancelled]
+
+    Transaction:
+      type: object
+      required: [id, printJobId, userId, amount, method, status, createdAt]
+      properties:
+        id:
+          type: integer
+        printJobId:
+          type: integer
+        userId:
+          type: integer
+        amount:
+          type: number
+        method:
+          type: string
+          enum: [qris]
+        status:
+          type: string
+          enum: [pending, success, failed]
+        createdAt:
+          type: string
+        userName:
+          type: ["string", "null"]
+        fileName:
+          type: ["string", "null"]
+
+    DashboardSummary:
+      type: object
+      required: [totalUsers, totalJobs, totalRevenue, completedJobs, pendingJobs, activeMachines]
+      properties:
+        totalUsers:
+          type: integer
+        totalJobs:
+          type: integer
+        totalRevenue:
+          type: number
+        completedJobs:
+          type: integer
+        pendingJobs:
+          type: integer
+        activeMachines:
+          type: integer
+
+    MachineStatusSummary:
+      type: object
+      required: [id, name, location, status, jobsToday]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        location:
+          type: string
+        status:
+          type: string
+          enum: [online, offline, busy, maintenance]
+        jobsToday:
+          type: integer
