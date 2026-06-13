@@ -11,7 +11,25 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Upload as UploadIcon, FileText, X } from "lucide-react";
+import { Upload as UploadIcon, FileText, X, Loader2 } from "lucide-react";
+
+async function estimatePageCount(file: File): Promise<number> {
+  if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
+    try {
+      const buffer = await file.arrayBuffer();
+      const text = new TextDecoder("latin1").decode(new Uint8Array(buffer));
+      const matches = text.match(/\/Type\s*\/Page[^s]/g);
+      if (matches && matches.length > 0) return matches.length;
+    } catch {
+      // fall through to size estimate
+    }
+    return Math.max(1, Math.round(file.size / 51200));
+  }
+  if (file.name.toLowerCase().match(/\.docx?$/)) {
+    return Math.max(1, Math.round(file.size / 30720));
+  }
+  return 1;
+}
 
 const formSchema = z.object({
   machineId: z.coerce.number().min(1, "Please select a machine"),
@@ -29,6 +47,7 @@ export default function Upload() {
   const createJob = useCreatePrintJob();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+  const [estimatingPages, setEstimatingPages] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -43,31 +62,36 @@ export default function Upload() {
   });
 
   const { watch } = form;
+  const pageCount = watch("pageCount");
   const copies = watch("copies");
   const paperSize = watch("paperSize");
   const colorMode = watch("colorMode");
 
   const totalPrice = useMemo(() => {
-    if (!pricing || !copies) return 0;
+    if (!pricing || !pageCount || !copies) return 0;
     let pricePerPage = 0;
     if (paperSize === "A4" && colorMode === "bw") pricePerPage = pricing.bwA4;
     if (paperSize === "A4" && colorMode === "color") pricePerPage = pricing.colorA4;
     if (paperSize === "F4" && colorMode === "bw") pricePerPage = pricing.bwF4;
     if (paperSize === "F4" && colorMode === "color") pricePerPage = pricing.colorF4;
-    return pricePerPage * 1 * copies;
-  }, [pricing, copies, paperSize, colorMode]);
+    return pricePerPage * pageCount * copies;
+  }, [pricing, pageCount, copies, paperSize, colorMode]);
 
-  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploadedFile(file);
     form.setValue("fileName", file.name, { shouldValidate: true });
-    form.setValue("pageCount", 1);
+    setEstimatingPages(true);
+    const pages = await estimatePageCount(file);
+    form.setValue("pageCount", pages);
+    setEstimatingPages(false);
   }
 
   function handleRemoveFile() {
     setUploadedFile(null);
     form.setValue("fileName", "", { shouldValidate: false });
+    form.setValue("pageCount", 1);
     if (fileInputRef.current) fileInputRef.current.value = "";
   }
 
@@ -81,7 +105,11 @@ export default function Upload() {
   }
 
   const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(price);
+    return new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
+      maximumFractionDigits: 0,
+    }).format(price);
   };
 
   return (
@@ -113,7 +141,7 @@ export default function Upload() {
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {machines?.filter(m => m.status === 'online').map((m) => (
+                          {machines?.filter(m => m.status === "online").map((m) => (
                             <SelectItem key={m.id} value={m.id.toString()}>
                               {m.name} — {m.location}
                             </SelectItem>
@@ -138,27 +166,36 @@ export default function Upload() {
                             type="file"
                             accept=".pdf,.doc,.docx"
                             className="hidden"
-                            data-testid="input-file-upload"
                             onChange={handleFileChange}
                           />
                           {uploadedFile ? (
-                            <div className="flex items-center gap-3 rounded-lg border-2 border-primary/20 bg-primary/5 px-4 py-3">
-                              <FileText className="h-5 w-5 text-primary shrink-0" />
-                              <span className="flex-1 text-sm font-medium truncate">{uploadedFile.name}</span>
-                              <button
-                                type="button"
-                                onClick={handleRemoveFile}
-                                className="text-muted-foreground hover:text-destructive transition-colors"
-                                data-testid="button-remove-file"
-                              >
-                                <X className="h-4 w-4" />
-                              </button>
+                            <div className="rounded-lg border-2 border-primary/20 bg-primary/5 px-4 py-3">
+                              <div className="flex items-center gap-3">
+                                <FileText className="h-5 w-5 text-primary shrink-0" />
+                                <span className="flex-1 text-sm font-medium truncate">{uploadedFile.name}</span>
+                                <button
+                                  type="button"
+                                  onClick={handleRemoveFile}
+                                  className="text-muted-foreground hover:text-destructive transition-colors"
+                                >
+                                  <X className="h-4 w-4" />
+                                </button>
+                              </div>
+                              <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground pl-8">
+                                {estimatingPages ? (
+                                  <>
+                                    <Loader2 className="h-3 w-3 animate-spin" />
+                                    <span>Estimating pages...</span>
+                                  </>
+                                ) : (
+                                  <span>~{pageCount} page{pageCount !== 1 ? "s" : ""} estimated</span>
+                                )}
+                              </div>
                             </div>
                           ) : (
                             <button
                               type="button"
                               onClick={() => fileInputRef.current?.click()}
-                              data-testid="button-upload-document"
                               className="w-full flex flex-col items-center gap-2 rounded-lg border-2 border-dashed border-muted-foreground/30 px-6 py-8 text-center hover:border-primary/50 hover:bg-primary/5 transition-colors cursor-pointer"
                             >
                               <UploadIcon className="h-8 w-8 text-muted-foreground" />
@@ -184,10 +221,12 @@ export default function Upload() {
                           type="number"
                           min="1"
                           max="50"
-                          data-testid="input-copies"
                           {...field}
                         />
                       </FormControl>
+                      <p className="text-xs text-muted-foreground">
+                        Jumlah cetak dari 1 dokumen yang sama
+                      </p>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -257,6 +296,23 @@ export default function Upload() {
                   />
                 </div>
 
+                {uploadedFile && (
+                  <div className="rounded-lg border bg-muted/40 px-4 py-3 text-sm space-y-1">
+                    <div className="flex justify-between text-muted-foreground">
+                      <span>Estimasi halaman</span>
+                      <span>{pageCount} hal.</span>
+                    </div>
+                    <div className="flex justify-between text-muted-foreground">
+                      <span>Copies</span>
+                      <span>× {copies}</span>
+                    </div>
+                    <div className="flex justify-between text-muted-foreground border-t pt-1 mt-1">
+                      <span>Total halaman dicetak</span>
+                      <span>{pageCount * copies} hal.</span>
+                    </div>
+                  </div>
+                )}
+
                 <div className="rounded-lg bg-primary/5 p-4 flex items-center justify-between border border-primary/10">
                   <span className="font-medium">Total Price</span>
                   <span className="text-2xl font-bold text-primary">{formatPrice(totalPrice)}</span>
@@ -265,8 +321,7 @@ export default function Upload() {
                 <Button
                   type="submit"
                   className="w-full h-12 text-lg"
-                  data-testid="button-submit-print"
-                  disabled={createJob.isPending || !pricing}
+                  disabled={createJob.isPending || !pricing || estimatingPages}
                 >
                   {createJob.isPending ? "Processing..." : "Continue to Payment"}
                 </Button>
