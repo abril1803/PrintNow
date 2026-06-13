@@ -1,6 +1,7 @@
 import { useLocation, useParams } from "wouter";
 import { useGetPrintJob, getGetPrintJobQueryKey, usePayPrintJob } from "@workspace/api-client-react";
 import { Navbar } from "@/components/navbar";
+import { useLanguage } from "@/hooks/use-language";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { useQueryClient } from "@tanstack/react-query";
@@ -12,6 +13,7 @@ export default function Payment() {
   const jobId = Number(id);
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
+  const { t } = useLanguage();
   
   const { data: job, isLoading } = useGetPrintJob(jobId, {
     query: {
@@ -51,8 +53,8 @@ export default function Payment() {
       <main className="flex-1 container mx-auto p-4 flex items-center justify-center">
         <Card className="w-full max-w-md border-2 shadow-sm">
           <CardHeader className="text-center">
-            <CardTitle>Scan to Pay</CardTitle>
-            <CardDescription>Payment via QRIS for PrintNow</CardDescription>
+            <CardTitle>{t("payment_title")}</CardTitle>
+            <CardDescription>{t("payment_desc")}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             
@@ -68,10 +70,10 @@ export default function Payment() {
           </CardContent>
           <CardFooter className="flex flex-col gap-3">
             <Button className="w-full h-12 text-lg" onClick={handlePayment} disabled={pay.isPending}>
-              {pay.isPending ? "Verifying..." : "Simulate Payment Success"}
+              {pay.isPending ? t("payment_submitting") : t("payment_submit")}
             </Button>
             <Button variant="ghost" className="w-full" onClick={() => setLocation("/upload")}>
-              <ArrowLeft className="mr-2 size-4" /> Cancel
+              <ArrowLeft className="mr-2 size-4" /> {t("payment_cancel")}
             </Button>
           </CardFooter>
         </Card>

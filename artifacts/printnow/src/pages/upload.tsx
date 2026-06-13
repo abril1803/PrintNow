@@ -11,6 +11,7 @@ import {
   PrintJobInputPaperSize,
   PrintJobInputColorMode,
 } from "@workspace/api-client-react";
+import { useLanguage } from "@/hooks/use-language";
 import { Navbar } from "@/components/navbar";
 import { Button } from "@/components/ui/button";
 import {
@@ -91,6 +92,7 @@ export default function Upload() {
   const createJob = useCreatePrintJob();
   const validateCode = useValidateReferralCode();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { t } = useLanguage();
 
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [estimatingPages, setEstimatingPages] = useState(false);
@@ -170,11 +172,11 @@ export default function Upload() {
       } else {
         setDiscount({
           status: "invalid",
-          message: result.error ?? "Invalid or expired code",
+          message: result.error ?? t("upload_referral_invalid"),
         });
       }
     } catch {
-      setDiscount({ status: "invalid", message: "Invalid or expired code" });
+      setDiscount({ status: "invalid", message: t("upload_referral_invalid") });
     }
   }
 
@@ -212,10 +214,8 @@ export default function Upload() {
       <main className="flex-1 container mx-auto p-4 md:p-8 max-w-2xl">
         <Card className="border-2 shadow-sm">
           <CardHeader>
-            <CardTitle className="text-2xl">New Print Job</CardTitle>
-            <CardDescription>
-              Upload your document and configure print settings
-            </CardDescription>
+            <CardTitle className="text-2xl">{t("upload_title")}</CardTitle>
+            <CardDescription>{t("upload_desc")}</CardDescription>
           </CardHeader>
           <CardContent>
             <Form {...form}>
@@ -229,14 +229,14 @@ export default function Upload() {
                   name="machineId"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Select Machine</FormLabel>
+                      <FormLabel>{t("upload_select_machine")}</FormLabel>
                       <Select
                         onValueChange={(val) => field.onChange(Number(val))}
                         value={field.value ? field.value.toString() : ""}
                       >
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Select a printer location" />
+                            <SelectValue placeholder={t("upload_select_machine_placeholder")} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
@@ -260,7 +260,7 @@ export default function Upload() {
                   name="fileName"
                   render={() => (
                     <FormItem>
-                      <FormLabel>Upload Document</FormLabel>
+                      <FormLabel>{t("upload_document")}</FormLabel>
                       <FormControl>
                         <div>
                           <input
@@ -289,12 +289,11 @@ export default function Upload() {
                                 {estimatingPages ? (
                                   <>
                                     <Loader2 className="h-3 w-3 animate-spin" />
-                                    <span>Estimating pages...</span>
+                                    <span>{t("upload_estimating")}</span>
                                   </>
                                 ) : (
                                   <span>
-                                    ~{pageCount} page
-                                    {pageCount !== 1 ? "s" : ""} estimated
+                                    ~{pageCount} {t("upload_estimated")}
                                   </span>
                                 )}
                               </div>
@@ -307,10 +306,10 @@ export default function Upload() {
                             >
                               <UploadIcon className="h-8 w-8 text-muted-foreground" />
                               <span className="text-sm font-medium">
-                                Click to upload document
+                                {t("upload_click")}
                               </span>
                               <span className="text-xs text-muted-foreground">
-                                PDF, DOC, DOCX
+                                {t("upload_formats")}
                               </span>
                             </button>
                           )}
@@ -327,12 +326,12 @@ export default function Upload() {
                   name="copies"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Copies</FormLabel>
+                      <FormLabel>{t("upload_copies")}</FormLabel>
                       <FormControl>
                         <Input type="number" min="1" max="50" {...field} />
                       </FormControl>
                       <p className="text-xs text-muted-foreground">
-                        Jumlah cetak dari 1 dokumen yang sama
+                        {t("upload_copies_hint")}
                       </p>
                       <FormMessage />
                     </FormItem>
@@ -346,7 +345,7 @@ export default function Upload() {
                     name="paperSize"
                     render={({ field }) => (
                       <FormItem className="space-y-3">
-                        <FormLabel>Paper Size</FormLabel>
+                        <FormLabel>{t("upload_paper_size")}</FormLabel>
                         <FormControl>
                           <RadioGroup
                             onValueChange={field.onChange}
@@ -376,7 +375,7 @@ export default function Upload() {
                     name="colorMode"
                     render={({ field }) => (
                       <FormItem className="space-y-3">
-                        <FormLabel>Color Mode</FormLabel>
+                        <FormLabel>{t("upload_color_mode")}</FormLabel>
                         <FormControl>
                           <RadioGroup
                             onValueChange={field.onChange}
@@ -388,7 +387,7 @@ export default function Upload() {
                                 <RadioGroupItem value="bw" />
                               </FormControl>
                               <FormLabel className="font-normal">
-                                Black & White
+                                {t("upload_bw")}
                               </FormLabel>
                             </FormItem>
                             <FormItem className="flex items-center space-x-3 space-y-0">
@@ -396,7 +395,7 @@ export default function Upload() {
                                 <RadioGroupItem value="color" />
                               </FormControl>
                               <FormLabel className="font-normal">
-                                Color
+                                {t("upload_color")}
                               </FormLabel>
                             </FormItem>
                           </RadioGroup>
@@ -410,9 +409,9 @@ export default function Upload() {
                 {/* Referral Code */}
                 <div className="space-y-2">
                   <label className="text-sm font-medium leading-none">
-                    Referral Code{" "}
+                    {t("upload_referral")}{" "}
                     <span className="text-muted-foreground font-normal">
-                      (optional)
+                      {t("upload_referral_optional")}
                     </span>
                   </label>
                   {discount.status === "valid" ? (
@@ -421,7 +420,7 @@ export default function Upload() {
                       <span className="flex-1 text-sm font-medium text-green-800">
                         <span className="font-mono">{discount.code}</span> —{" "}
                         <span className="text-green-700">
-                          {discount.discountPercent}% discount applied!
+                          {discount.discountPercent}% {t("upload_referral_applied")}
                         </span>
                       </span>
                       <button
@@ -437,7 +436,6 @@ export default function Upload() {
                       <div className="relative flex-1">
                         <Tag className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
-                          placeholder="Enter code e.g. PRINT10"
                           value={referralInput}
                           onChange={(e) =>
                             setReferralInput(e.target.value.toUpperCase())
@@ -448,6 +446,7 @@ export default function Upload() {
                               handleApplyCode();
                             }
                           }}
+                          placeholder={t("upload_referral_placeholder")}
                           className="pl-9 font-mono uppercase"
                         />
                       </div>
@@ -463,7 +462,7 @@ export default function Upload() {
                         {discount.status === "validating" ? (
                           <Loader2 className="h-4 w-4 animate-spin" />
                         ) : (
-                          "Apply"
+                          t("upload_referral_apply")
                         )}
                       </Button>
                     </div>
@@ -514,7 +513,7 @@ export default function Upload() {
                 {/* Total */}
                 <div className="rounded-lg bg-primary/5 p-4 flex items-center justify-between border border-primary/10">
                   <div>
-                    <span className="font-medium">Total Price</span>
+                    <span className="font-medium">{t("upload_total")}</span>
                     {discountPercent > 0 && (
                       <Badge variant="secondary" className="ml-2 text-green-700 bg-green-100">
                         {discountPercent}% off
@@ -538,7 +537,7 @@ export default function Upload() {
                   className="w-full h-12 text-lg"
                   disabled={createJob.isPending || !pricing || estimatingPages}
                 >
-                  {createJob.isPending ? "Processing..." : "Continue to Payment"}
+                  {createJob.isPending ? t("upload_submitting") : t("upload_submit")}
                 </Button>
               </form>
             </Form>

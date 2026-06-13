@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useRegisterUser } from "@workspace/api-client-react";
 import { Navbar } from "@/components/navbar";
+import { useLanguage } from "@/hooks/use-language";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -21,6 +22,7 @@ export default function Register() {
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
   const register = useRegisterUser();
+  const { t } = useLanguage();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -48,8 +50,8 @@ export default function Register() {
       <main className="flex-1 flex items-center justify-center p-4">
         <Card className="w-full max-w-sm">
           <CardHeader>
-            <CardTitle>Register</CardTitle>
-            <CardDescription>Create a PrintNow account</CardDescription>
+            <CardTitle>{t("register_title")}</CardTitle>
+            <CardDescription>{t("register_desc")}</CardDescription>
           </CardHeader>
           <CardContent>
             <Form {...form}>
@@ -59,9 +61,9 @@ export default function Register() {
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Full Name</FormLabel>
+                      <FormLabel>{t("register_name")}</FormLabel>
                       <FormControl>
-                        <Input placeholder="John Doe" {...field} />
+                        <Input placeholder={t("register_name_placeholder")} {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -72,7 +74,7 @@ export default function Register() {
                   name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Email</FormLabel>
+                      <FormLabel>{t("register_email")}</FormLabel>
                       <FormControl>
                         <Input placeholder="student@unpad.ac.id" {...field} />
                       </FormControl>
@@ -85,7 +87,7 @@ export default function Register() {
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Password</FormLabel>
+                      <FormLabel>{t("register_password")}</FormLabel>
                       <FormControl>
                         <Input type="password" {...field} />
                       </FormControl>
@@ -94,7 +96,7 @@ export default function Register() {
                   )}
                 />
                 <Button type="submit" className="w-full" disabled={register.isPending}>
-                  {register.isPending ? "Registering..." : "Register"}
+                  {register.isPending ? t("register_submitting") : t("register_submit")}
                 </Button>
               </form>
             </Form>

@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useLoginUser, useGetCurrentUser } from "@workspace/api-client-react";
 import { Navbar } from "@/components/navbar";
+import { useLanguage } from "@/hooks/use-language";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -20,6 +21,7 @@ export default function Login() {
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
   const login = useLoginUser();
+  const { t } = useLanguage();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -50,8 +52,8 @@ export default function Login() {
       <main className="flex-1 flex items-center justify-center p-4">
         <Card className="w-full max-w-sm">
           <CardHeader>
-            <CardTitle>Sign In</CardTitle>
-            <CardDescription>Enter your credentials to access PrintNow</CardDescription>
+            <CardTitle>{t("login_title")}</CardTitle>
+            <CardDescription>{t("login_desc")}</CardDescription>
           </CardHeader>
           <CardContent>
             <Form {...form}>
@@ -61,7 +63,7 @@ export default function Login() {
                   name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Email</FormLabel>
+                      <FormLabel>{t("login_email")}</FormLabel>
                       <FormControl>
                         <Input placeholder="student@unpad.ac.id" {...field} />
                       </FormControl>
@@ -74,7 +76,7 @@ export default function Login() {
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Password</FormLabel>
+                      <FormLabel>{t("login_password")}</FormLabel>
                       <FormControl>
                         <Input type="password" {...field} />
                       </FormControl>
@@ -83,7 +85,7 @@ export default function Login() {
                   )}
                 />
                 <Button type="submit" className="w-full" disabled={login.isPending}>
-                  {login.isPending ? "Signing in..." : "Sign In"}
+                  {login.isPending ? t("login_submitting") : t("login_submit")}
                 </Button>
               </form>
             </Form>

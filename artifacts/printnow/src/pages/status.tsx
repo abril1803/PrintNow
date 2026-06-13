@@ -1,6 +1,7 @@
 import { useLocation, useParams } from "wouter";
 import { useGetPrintJob, getGetPrintJobQueryKey } from "@workspace/api-client-react";
 import { Navbar } from "@/components/navbar";
+import { useLanguage } from "@/hooks/use-language";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Loader2, CheckCircle2, Clock, Printer, XCircle } from "lucide-react";
 import { useEffect } from "react";
@@ -10,6 +11,7 @@ export default function Status() {
   const { id } = useParams();
   const jobId = Number(id);
   const [, setLocation] = useLocation();
+  const { t } = useLanguage();
   
   const { data: job, isLoading } = useGetPrintJob(jobId, {
     query: {
@@ -39,11 +41,11 @@ export default function Status() {
 
   const getStatusText = () => {
     switch (job.status) {
-      case 'pending': return "Awaiting Payment";
-      case 'paid': return "Payment Confirmed. Sending to printer...";
-      case 'printing': return "Printing in progress...";
-      case 'completed': return "Print Job Completed!";
-      case 'cancelled': return "Print Job Cancelled";
+      case 'pending': return t("status_pending");
+      case 'paid': return t("status_paid");
+      case 'printing': return t("status_printing");
+      case 'completed': return t("status_completed");
+      case 'cancelled': return t("status_cancelled");
       default: return job.status;
     }
   };
@@ -54,8 +56,8 @@ export default function Status() {
       <main className="flex-1 container mx-auto p-4 flex items-center justify-center">
         <Card className="w-full max-w-md text-center">
           <CardHeader>
-            <CardTitle>Job Status</CardTitle>
-            <CardDescription>Job #{job.id}</CardDescription>
+            <CardTitle>{t("status_title")}</CardTitle>
+            <CardDescription>{t("status_job")}{job.id}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-8 py-8">
             <div className="flex justify-center">
@@ -69,21 +71,21 @@ export default function Status() {
 
             <div className="bg-muted/50 rounded-lg p-4 text-left text-sm space-y-2">
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Machine</span>
+                <span className="text-muted-foreground">{t("status_machine")}</span>
                 <span className="font-medium">{job.machineName || "Unknown"}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Pages</span>
+                <span className="text-muted-foreground">{t("status_pages")}</span>
                 <span className="font-medium">{job.pageCount}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Copies</span>
+                <span className="text-muted-foreground">{t("status_copies")}</span>
                 <span className="font-medium">{job.copies}</span>
               </div>
             </div>
 
             <Button className="w-full" variant={job.status === 'completed' ? "default" : "outline"} onClick={() => setLocation("/upload")}>
-              Print Another File
+              {t("status_print_another")}
             </Button>
           </CardContent>
         </Card>
